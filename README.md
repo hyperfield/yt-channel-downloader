@@ -6,14 +6,14 @@
 
 **YT Channel Downloader** is a PyQt 6 desktop app for downloading YouTube channels, playlists, and individual media links supported by [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
-This README describes the current source checkout, including the [0.9.0 changes](CHANGELOG.md#090). Published packages and binaries can have different requirements and behavior; check their release notes.
+This README describes the current source checkout, including the [0.9.1 changes](CHANGELOG.md#091). Published packages and binaries can have different requirements and behavior; check their release notes.
 
 ![YT Channel Downloader 0.9.0 demo on Linux: fetch, search, select, and download](docs/images/yt-channel-downloader-demo.gif)
 
 Captured on Linux with version 0.9.0 using [Blender's public YouTube channel](https://www.youtube.com/@BlenderOfficial). The 13-second animation omits waiting time.
 
 <details>
-<summary>Current screenshots (Linux, version 0.9.0)</summary>
+<summary>Linux screenshots (version 0.9.0)</summary>
 
 **Main window during a download**
 
@@ -30,7 +30,7 @@ Captured on Linux with version 0.9.0 using [Blender's public YouTube channel](ht
 </details>
 
 <details>
-<summary>Current screenshots and animation (Windows, version 0.9.0)</summary>
+<summary>Windows screenshots and animation (version 0.9.0)</summary>
 
 Captured on Windows using demonstration data. The eight-second GIF shows title
 filtering and download selection.
@@ -48,7 +48,7 @@ filtering and download selection.
 </details>
 
 <details>
-<summary>Current screenshots and animation (macOS, version 0.9.0)</summary>
+<summary>macOS screenshots and animation (version 0.9.0)</summary>
 
 Recorded on macOS using [Blender's public YouTube channel](https://www.youtube.com/@BlenderOfficial).
 The 16-second animation shows fetching, filtering, selection, download progress,
@@ -94,7 +94,14 @@ demonstration data.
 
 ## Change Log
 
-### 0.9.0 (current source)
+### 0.9.1 (current source)
+
+Release date: 2026-12-26
+
+- **Fetch & Replace** and **Fetch & Add** now show their full labels, even in narrow windows or when you increase display scaling.
+- If the app can't find FFmpeg on Windows, it now shows an install command and links to [setup instructions](#windows-powershell). The guide also explains how to get PowerShell to recognize FFmpeg after installation.
+
+### 0.9.0
 
 Release date: 2026-10-27
 
@@ -150,6 +157,42 @@ The Python dependencies in [requirements.txt](requirements.txt) and [pyproject.t
 
 #### Install FFmpeg
 
+##### Windows (PowerShell)
+
+Install FFmpeg and ffprobe once with [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/install):
+
+```powershell
+winget install --id Gyan.FFmpeg.Essentials --exact
+```
+
+If WinGet is unavailable, follow these steps:
+
+1. Download `ffmpeg-release-essentials.zip` from [Gyan's Windows builds](https://www.gyan.dev/ffmpeg/builds/#release-builds) and extract it.
+2. Move the extracted folder that contains the `bin` folder to `C:\ffmpeg`. Check that `C:\ffmpeg\bin` contains both `ffmpeg.exe` and `ffprobe.exe`.
+3. Search the Start menu for **Edit environment variables for your account**. Under **User variables**, select **Path** → **Edit** → **New**. Add `C:\ffmpeg\bin` and click **OK** to save.
+
+After either method, close Windows Terminal or PowerShell and reopen it. If you use an integrated terminal, restart your editor. Run both checks in the new terminal:
+
+```powershell
+ffmpeg -version
+ffprobe -version
+```
+
+If PowerShell still says it can't find `ffmpeg` after the WinGet install, the terminal may be using an older copy of your user `Path`. Run this in the same PowerShell session to load the FFmpeg folder for that session:
+
+```powershell
+$ffmpegBin = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';' |
+    Where-Object { Test-Path -LiteralPath "$_\ffmpeg.exe" } |
+    Select-Object -First 1
+if ($ffmpegBin) { $env:Path += ";$ffmpegBin" }
+ffmpeg -version
+ffprobe -version
+```
+
+Once both commands print version information, [continue with the Windows setup](#windows). If you already installed the Python packages, return to the project folder, run `.\.venv\Scripts\Activate.ps1`, then run `yt-channel-downloader`.
+
+##### macOS and Linux
+
 On macOS with [Homebrew](https://brew.sh/):
 
 ```bash
@@ -171,8 +214,6 @@ sudo pacman -S ffmpeg
 
 For Fedora/RHEL and other distributions, use the package sources linked from the [FFmpeg download page](https://ffmpeg.org/download.html).
 
-On Windows, choose a Windows build linked from the [FFmpeg download page](https://ffmpeg.org/download.html), extract it, and add the directory containing both `ffmpeg.exe` and `ffprobe.exe` to `Path`. For example, use `C:\ffmpeg\bin` if that is where you extracted the executables. Open a new terminal after changing `Path`.
-
 Verify both executables:
 
 ```text
@@ -193,7 +234,7 @@ python -m pip install --upgrade yt-channel-downloader "yt-dlp[default]"
 yt-channel-downloader
 ```
 
-This installs the published release. To use the current [0.9.0 source](CHANGELOG.md#090), follow the source-install instructions below. Each published release declares its own Python requirements on [PyPI](https://pypi.org/project/yt-channel-downloader/).
+This installs the published release. To use the current [0.9.1 source](CHANGELOG.md#091), follow the source-install instructions below. Each published release declares its own Python requirements on [PyPI](https://pypi.org/project/yt-channel-downloader/).
 
 ### Install the .deb (Debian/Ubuntu)
 
@@ -238,7 +279,16 @@ Run `deactivate` when finished.
 
 For a published package, install the [requirements above](#requirements), activate a Python environment, and follow [Install from PyPI](#install-from-pypi).
 
-To run the current source checkout, install Python 3.11+, Git, FFmpeg, and a supported JavaScript runtime, then use PowerShell:
+To run from source, install Python 3.11+, Git, and a [supported JavaScript runtime](#install-a-javascript-runtime). **Install [FFmpeg and ffprobe](#windows-powershell) before launching the app.** The pip command below installs only the Python dependencies and the app.
+
+In a new PowerShell window, check that both tools print their versions before continuing:
+
+```powershell
+ffmpeg -version
+ffprobe -version
+```
+
+Then install and launch the app:
 
 ```powershell
 git clone https://github.com/hyperfield/yt-channel-downloader.git

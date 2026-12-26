@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 0.9.1
+
+Release date: 2026-12-26
+
+- Fixed a problem that could cut off the **Fetch & Replace** and **Fetch & Add** labels. Both buttons now resize to fit the full text at different display scales.
+- If the app can't find FFmpeg on Windows, it now shows a PowerShell command to install it and a link to setup help.
+- Added [Windows setup instructions](README.md#windows-powershell) for installing FFmpeg and ffprobe with WinGet or manually, including what to do if PowerShell still can't find them after installation.
+
 ## 0.9.0
 
 Release date: 2026-10-27

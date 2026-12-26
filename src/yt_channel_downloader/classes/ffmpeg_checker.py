@@ -70,11 +70,20 @@ class FFmpegChecker:
 
         error_icon = app.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxCritical)
 
-        message = (
-            "FFmpeg is required to run this application, but it is not installed on the system.<br><br>"
-            "Please install FFmpeg and ensure it's in your system PATH environment variable.<br>"
-            'Download FFmpeg at <a href="https://ffmpeg.org/download.html">https://ffmpeg.org/download.html</a>'
-        )
+        message = "The app couldn't find FFmpeg. "
+        if os.name == "nt":
+            message += (
+                "Run in PowerShell:<br>"
+                "<code>winget install --id Gyan.FFmpeg.Essentials --exact</code><br>"
+                "Reopen PowerShell and try again. "
+                '<a href="https://github.com/hyperfield/yt-channel-downloader#windows-powershell">'
+                "Setup help</a>"
+            )
+        else:
+            message += (
+                'Install <a href="https://ffmpeg.org/download.html">FFmpeg</a> and make sure '
+                "its bin directory is on your PATH. Then restart the app."
+            )
 
         dialog = CustomDialog("FFmpeg Not Found", message, icon=error_icon)
         dialog.exec()

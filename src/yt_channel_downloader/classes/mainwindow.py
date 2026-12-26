@@ -27,7 +27,7 @@ else:  # pragma: no cover - import only for runtime use
 from PyQt6.QtWidgets import QHeaderView
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QDialog, QCheckBox,
                              QMessageBox, QPushButton, QHBoxLayout, QLineEdit, QProgressBar,
-                             QLabel, QWidget, QSizePolicy)
+                             QLabel, QWidget, QLayout, QSizePolicy)
 from PyQt6.QtGui import QFont
 from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtGui import QPixmap
@@ -322,6 +322,11 @@ class MainWindow(QMainWindow):
         self.setup_button(self.getVidListButton, self.show_vid_list, font_size=9)
         self.setup_button(self.getVidListAddButton, self.show_vid_list_add, font_size=9)
 
+        # Size the stack to the widest styled label and let both buttons fill it.
+        self.ui.fetchButtonLayout.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
+        for button in (self.getVidListButton, self.getVidListAddButton):
+            button.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+
     def _apply_platform_ui_tweaks(self) -> None:
         """Apply platform-specific adjustments after the base UI is created."""
         if self._is_macos():
@@ -335,22 +340,13 @@ class MainWindow(QMainWindow):
 
         button_font = QFont("Helvetica Neue", 11)
         button_font.setBold(True)
-        buttons = (self.getVidListButton, self.getVidListAddButton)
-        button_width = max(
-            max(170, QFontMetrics(button_font).horizontalAdvance(button.text().replace("&&", "&")) + 34)
-            for button in buttons
-        )
-        button_height = 28
-        container_height = button_height * len(buttons) + layout.spacing() + 4
-
-        self.ui.fetchButtonContainer.setFixedSize(button_width, container_height)
         self.ui.gridLayout.setAlignment(self.ui.chanUrlEdit, Qt.AlignmentFlag.AlignVCenter)
         self.ui.gridLayout.setAlignment(self.ui.fetchButtonContainer, Qt.AlignmentFlag.AlignVCenter)
         self.ui.gridLayout.setAlignment(self.ui.downloadSelectedVidsButton, Qt.AlignmentFlag.AlignVCenter)
 
-        for button in buttons:
+        for button in (self.getVidListButton, self.getVidListAddButton):
             button.setFont(button_font)
-            button.setFixedSize(button_width, button_height)
+            button.setMinimumSize(170, 28)
             button.setAutoDefault(False)
             button.setDefault(False)
             button.setStyleSheet("""
